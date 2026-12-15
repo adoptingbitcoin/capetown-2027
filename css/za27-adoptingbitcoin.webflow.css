@@ -2440,6 +2440,10 @@ a:hover {
   margin-left: 100px;
 }
 
+.ticket-link.ticket-link-4 {
+  margin-left: 140px;
+}
+
 .ticket-title {
   color: var(--red);
   margin-bottom: 10px;
@@ -3487,6 +3491,9 @@ a:hover {
     margin-left: auto;
     margin-right: auto;
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    grid-row-gap: 20px;
   }
 
   .ticket-link {
@@ -3498,7 +3505,7 @@ a:hover {
     transform: translate(0, -20px);
   }
 
-  .ticket-link.ticket-link-2, .ticket-link.ticket-link-3 {
+  .ticket-link.ticket-link-2, .ticket-link.ticket-link-3, .ticket-link.ticket-link-4 {
     margin-left: 0;
   }
 
@@ -5222,7 +5229,7 @@ a:hover {
     overflow: hidden;
   }
 
-  .ticket-link.ticket-link-2, .ticket-link.ticket-link-3 {
+  .ticket-link.ticket-link-2, .ticket-link.ticket-link-3, .ticket-link.ticket-link-4 {
     margin-left: 0;
   }
 
