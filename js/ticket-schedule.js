@@ -193,8 +193,10 @@ const TIER_ORDER = ['local', 'intl', 'fri', 'sat'];
     } catch (error) {
       console.error('(offline) ', error);
       // Hide the equivalent lines rather than show stale or wrong values.
+      rates = null;
       document.querySelectorAll('.price-rand, .price-usd').forEach(el => {
         el.hidden = true;
+        el.textContent = '';
       });
     }
   }
