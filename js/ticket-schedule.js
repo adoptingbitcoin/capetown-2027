@@ -3,7 +3,7 @@
  *
  * Each phase runs until its deadline. The countdown ticks down to the
  * deadline of the phase that is currently live, and the ticket cards
- * (title + rand price + sats equivalent) show that same phase's values.
+ * (title + sats price) show that same phase's values.
  * When a deadline passes, the next phase takes over automatically --
  * no deploy needed.
  *
@@ -12,74 +12,75 @@
  * local timezone.
  *
  * >>> EDIT PRICES AND TITLES HERE AND NOWHERE ELSE. <<<
- * Prices are in rand and mirror the Pretix product list. The markup is
- * rewritten from these numbers, so the values hard-coded in the HTML are
- * only a first paint.
+ * Prices are denominated in sats and mirror the Pretix product list
+ * (https://pretix.twentyone.ist/abct/2027/). The markup is rewritten
+ * from these numbers, so the values hard-coded in the HTML are only a
+ * first paint.
  * ------------------------------------------------------------------ */
 
 const TICKET_PHASES = [
   {
     deadline: '2026-07-31T23:59:59+02:00',
     tiers: {
-      local: { title: 'Earlybird Local',              price: 1000 },
-      intl:  { title: 'Earlybird International',      price: 2700 },
-      vip:   { title: 'Earlybird VIP',                price: 8000 }
+      local: { title: 'Earlybird Local',              price: 103000 },
+      intl:  { title: 'Earlybird International',      price: 279000 },
+      vip:   { title: 'Earlybird VIP',                price: 827000 }
     }
   },
   {
     deadline: '2026-08-31T23:59:59+02:00',
     tiers: {
-      local: { title: 'Local',                        price: 1500 },
-      intl:  { title: 'International (Lank Early)',   price: 2900 },
-      vip:   { title: 'VIP',                          price: 10000 }
+      local: { title: 'Local',                        price: 155000 },
+      intl:  { title: 'International (Lank Early)',   price: 300000 },
+      vip:   { title: 'VIP',                          price: 1033000 }
     }
   },
   {
     deadline: '2026-09-30T23:59:59+02:00',
     tiers: {
-      local: { title: 'Local',                        price: 1500 },
-      intl:  { title: 'International (Kak Early)',    price: 3300 },
-      vip:   { title: 'VIP',                          price: 10000 }
+      local: { title: 'Local',                        price: 155000 },
+      intl:  { title: 'International (Kak Early)',    price: 341000 },
+      vip:   { title: 'VIP',                          price: 1033000 }
     }
   },
   {
     deadline: '2026-10-31T23:59:59+02:00',
     tiers: {
-      local: { title: 'Local',                        price: 1500 },
-      intl:  { title: 'International (Lekker Early)', price: 3900 },
-      vip:   { title: 'VIP',                          price: 10000 }
+      local: { title: 'Local',                        price: 155000 },
+      intl:  { title: 'International (Lekker Early)', price: 403000 },
+      vip:   { title: 'VIP',                          price: 1033000 }
     }
   },
   {
     deadline: '2026-11-30T23:59:59+02:00',
     tiers: {
-      local: { title: 'Local',                        price: 1500 },
-      intl:  { title: 'International (Kief Early)',   price: 4700 },
-      vip:   { title: 'VIP',                          price: 10000 }
+      local: { title: 'Local',                        price: 155000 },
+      intl:  { title: 'International (Kief Early)',   price: 486000 },
+      vip:   { title: 'VIP',                          price: 1033000 }
     }
   },
   {
     deadline: '2026-12-31T23:59:59+02:00',
     tiers: {
-      local: { title: 'Local',                        price: 1500 },
-      intl:  { title: 'International (Now Now)',      price: 5700 },
-      vip:   { title: 'VIP',                          price: 10000 }
+      local: { title: 'Local Ticket',                 price: 155000 },
+      intl:  { title: 'International (Now Now)',      price: 589000 },
+      vip:   { title: 'VIP',                          price: 1033000 }
     }
   },
   {
     deadline: '2027-01-31T23:59:59+02:00',
     tiers: {
-      local: { title: 'Local',                        price: 1500 },
-      intl:  { title: 'International (Just Now)',     price: 6700 },
-      vip:   { title: 'VIP',                          price: 10000 }
+      local: { title: 'Local Ticket',                 price: 155000 },
+      intl:  { title: 'International (Just Now)',     price: 692000 },
+      vip:   { title: 'VIP',                          price: 1033000 }
     }
   },
   {
     deadline: '2027-02-27T23:59:59+02:00',
     tiers: {
-      local: { title: 'Local',                        price: 1500 },
-      intl:  { title: 'International (Ag Man)',       price: 7700 },
-      vip:   { title: 'VIP',                          price: 10000 }
+      local: { title: 'Local Ticket',                 price: 155000 },
+      intl:  { title: 'International (Ag Man)',       price: 796000 },
+      vip:   { title: 'VIP',                          price: 1033000 }
     }
   }
 ];
@@ -97,7 +98,6 @@ const TIER_ORDER = ['local', 'intl', 'vip'];
   })).sort((a, b) => a.time - b.time);
 
   let phaseIndex = -1;      // index of the phase currently on sale
-  let satsPerZar = null;    // latest rate from the BTC feed
 
   function currentPhase() {
     const now = Date.now();
@@ -107,13 +107,9 @@ const TIER_ORDER = ['local', 'intl', 'vip'];
 
   /* ---------------- prices ---------------- */
 
-  // 1234.5 -> { rands: '1 234', cents: '50' }
-  function splitPrice(price) {
-    const cents = Math.round((price % 1) * 100);
-    const rands = Math.floor(price)
-      .toString()
-      .replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    return { rands, cents: cents.toString().padStart(2, '0') };
+  // 155000 -> '155,000<span class="price-decimal"> sats</span>'
+  function formatSats(sats) {
+    return sats.toLocaleString('en-US') + '<span class="price-decimal"> sats</span>';
   }
 
   function tierOf(card, index) {
@@ -128,68 +124,13 @@ const TIER_ORDER = ['local', 'intl', 'vip'];
       const tier = key && tiers[key];
       if (!tier) return;
 
-      const { rands, cents } = splitPrice(tier.price);
-      priceEl.innerHTML =
-        'R' + rands + '<span class="price-decimal">,' + cents + '</span>';
-      priceEl.dataset.priceZar = tier.price;
+      priceEl.innerHTML = formatSats(tier.price);
 
       // The title lives in the same .tickets-texts block as the price.
       const card = priceEl.closest('.tickets-texts') || priceEl.parentNode;
       const titleEl = card && card.querySelector('.ticket-title');
       if (titleEl && tier.title) titleEl.innerText = tier.title;
     });
-
-    renderSats();
-  }
-
-  /* ---------------- sats ---------------- */
-
-  function renderSats() {
-    if (!satsPerZar) return;
-
-    document.querySelectorAll('.ticket-price').forEach(priceEl => {
-      // Prefer the number we set ourselves; fall back to parsing the markup
-      // (keeping the decimal point so cents are not read as extra digits).
-      const priceValue =
-        parseFloat(priceEl.dataset.priceZar) ||
-        parseFloat(priceEl.innerText.replace(/[^0-9.]/g, '')) ||
-        0;
-
-      // Round up to the nearest 100 sats
-      const satsAmount = Math.ceil((priceValue * satsPerZar) / 100) * 100;
-      const label = '~' + satsAmount.toLocaleString() + ' sats';
-
-      const sibling = priceEl.nextElementSibling;
-      if (sibling && sibling.classList.contains('ticket-price-sats')) {
-        sibling.innerText = label;
-      } else {
-        const satsEl = document.createElement('span');
-        satsEl.className = 'ticket-price-sats';
-        satsEl.innerText = label;
-        priceEl.parentNode.insertBefore(satsEl, priceEl.nextSibling);
-      }
-    });
-  }
-
-  async function fetchBitcoinPrice() {
-    const priceEl = document.getElementById('btc-price');
-    try {
-      const response = await fetch(
-        'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=zar'
-      );
-      const data = await response.json();
-      if (!data.bitcoin || !data.bitcoin.zar) throw new Error('Invalid API response');
-
-      const btcPriceZar = parseFloat(data.bitcoin.zar);
-      // 1 BTC = 100,000,000 sats
-      satsPerZar = Math.round(100000000 / btcPriceZar);
-
-      if (priceEl) priceEl.innerText = satsPerZar.toLocaleString();
-      renderSats();
-    } catch (error) {
-      console.error('(offline) ', error);
-      if (priceEl) priceEl.innerText = 'Error fetching price';
-    }
   }
 
   /* ---------------- countdown ---------------- */
@@ -239,8 +180,6 @@ const TIER_ORDER = ['local', 'intl', 'vip'];
     phaseIndex = currentPhase();
     renderPrices();
     startCountdown();
-    fetchBitcoinPrice();
-    setInterval(fetchBitcoinPrice, 60000);   // refresh the rate every 60 seconds
   }
 
   if (document.readyState === 'loading') {
