@@ -9,85 +9,84 @@
  *
  * Deadlines are anchored to South African Standard Time (SAST, UTC+2,
  * no DST) so the countdown is identical regardless of the visitor's
- * local timezone.
+ * local timezone. They mirror the Pretix product availability windows
+ * (https://pretix.twentyone.ist/abct/2027/).
  *
  * >>> EDIT PRICES AND TITLES HERE AND NOWHERE ELSE. <<<
- * Prices are denominated in sats and mirror the Pretix product list
- * (https://pretix.twentyone.ist/abct/2027/). The markup is rewritten
- * from these numbers, so the values hard-coded in the HTML are only a
- * first paint.
+ * Prices are denominated in sats and mirror the Pretix product list.
+ * The markup is rewritten from these numbers, so the values hard-coded
+ * in the HTML are only a first paint.
  * ------------------------------------------------------------------ */
 
 const TICKET_PHASES = [
   {
     deadline: '2026-07-31T23:59:59+02:00',
     tiers: {
-      local: { title: 'Earlybird Local',              price: 103000 },
+      local: { title: 'Earlybird Local',              price: 103500 },
       intl:  { title: 'Earlybird International',      price: 279000 },
-      vip:   { title: 'Earlybird VIP',                price: 827000 }
+      vip:   { title: 'Earlybird VIP',                price: 826500 }
     }
   },
   {
     deadline: '2026-08-31T23:59:59+02:00',
     tiers: {
       local: { title: 'Local',                        price: 155000 },
-      intl:  { title: 'International (Lank Early)',   price: 300000 },
-      vip:   { title: 'VIP',                          price: 1033000 }
+      intl:  { title: 'International – Lank Early',   price: 299500 }
     }
   },
   {
     deadline: '2026-09-30T23:59:59+02:00',
     tiers: {
       local: { title: 'Local',                        price: 155000 },
-      intl:  { title: 'International (Kak Early)',    price: 341000 },
-      vip:   { title: 'VIP',                          price: 1033000 }
+      intl:  { title: 'International – Kak Early',    price: 341000 }
     }
   },
   {
     deadline: '2026-10-31T23:59:59+02:00',
     tiers: {
       local: { title: 'Local',                        price: 155000 },
-      intl:  { title: 'International (Lekker Early)', price: 403000 },
-      vip:   { title: 'VIP',                          price: 1033000 }
+      intl:  { title: 'International – Lekker Early', price: 403000 }
     }
   },
   {
     deadline: '2026-11-30T23:59:59+02:00',
     tiers: {
       local: { title: 'Local',                        price: 155000 },
-      intl:  { title: 'International (Kief Early)',   price: 486000 },
-      vip:   { title: 'VIP',                          price: 1033000 }
+      intl:  { title: 'International – Kief Early',   price: 485500 }
     }
   },
   {
     deadline: '2026-12-31T23:59:59+02:00',
     tiers: {
-      local: { title: 'Local Ticket',                 price: 155000 },
-      intl:  { title: 'International (Now Now)',      price: 589000 },
-      vip:   { title: 'VIP',                          price: 1033000 }
+      local: { title: 'Local Ticket',                     price: 155000 },
+      intl:  { title: 'International (Now Now)',          price: 589000 },
+      fri:   { title: 'Local Ticket (Friday 26th only)',  price: 77500 },
+      sat:   { title: 'Local Ticket (Saturday 27th only)', price: 77500 }
     }
   },
   {
     deadline: '2027-01-31T23:59:59+02:00',
     tiers: {
-      local: { title: 'Local Ticket',                 price: 155000 },
-      intl:  { title: 'International (Just Now)',     price: 692000 },
-      vip:   { title: 'VIP',                          price: 1033000 }
+      local: { title: 'Local Ticket',                     price: 155000 },
+      intl:  { title: 'International (Just Now)',         price: 692500 },
+      fri:   { title: 'Local Ticket (Friday 26th only)',  price: 77500 },
+      sat:   { title: 'Local Ticket (Saturday 27th only)', price: 77500 }
     }
   },
   {
     deadline: '2027-02-27T23:59:59+02:00',
     tiers: {
-      local: { title: 'Local Ticket',                 price: 155000 },
-      intl:  { title: 'International (Ag Man)',       price: 796000 },
-      vip:   { title: 'VIP',                          price: 1033000 }
+      local: { title: 'Local Ticket',                     price: 155000 },
+      intl:  { title: 'International (Ag Man)',           price: 795500 },
+      fri:   { title: 'Local Ticket (Friday 26th only)',  price: 77500 },
+      sat:   { title: 'Local Ticket (Saturday 27th only)', price: 77500 }
     }
   }
 ];
 
 /* Fallback tier order, used only for ticket cards that predate the
-   data-tier attribute (first card = local, second = intl, third = vip). */
-const TIER_ORDER = ['local', 'intl', 'vip'];
+   data-tier attribute. */
+const TIER_ORDER = ['local', 'intl', 'fri', 'sat'];
 
 (function () {
   'use strict';
