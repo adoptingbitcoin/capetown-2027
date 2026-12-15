@@ -60,8 +60,8 @@ const TICKET_PHASES = [
     tiers: {
       local: { title: 'Local Ticket',                     price: 155000 },
       intl:  { title: 'International (Now Now)',          price: 589000 },
-      fri:   { title: 'Local Ticket (Friday 26th only)',  price: 77500 },
-      sat:   { title: 'Local Ticket (Saturday 27th only)', price: 77500 }
+      fri:   { title: 'Local Friday only',  price: 77500 },
+      sat:   { title: 'Local Saturday only', price: 77500 }
     }
   },
   {
@@ -69,8 +69,8 @@ const TICKET_PHASES = [
     tiers: {
       local: { title: 'Local Ticket',                     price: 155000 },
       intl:  { title: 'International (Just Now)',         price: 692500 },
-      fri:   { title: 'Local Ticket (Friday 26th only)',  price: 77500 },
-      sat:   { title: 'Local Ticket (Saturday 27th only)', price: 77500 }
+      fri:   { title: 'Local Friday only',  price: 77500 },
+      sat:   { title: 'Local Saturday only', price: 77500 }
     }
   },
   {
@@ -78,8 +78,8 @@ const TICKET_PHASES = [
     tiers: {
       local: { title: 'Local Ticket',                     price: 155000 },
       intl:  { title: 'International (Ag Man)',           price: 795500 },
-      fri:   { title: 'Local Ticket (Friday 26th only)',  price: 77500 },
-      sat:   { title: 'Local Ticket (Saturday 27th only)', price: 77500 }
+      fri:   { title: 'Local Friday only',  price: 77500 },
+      sat:   { title: 'Local Saturday only', price: 77500 }
     }
   }
 ];
