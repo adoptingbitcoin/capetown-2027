@@ -2473,6 +2473,21 @@ a:hover {
   font-weight: 700;
 }
 
+.ticket-price.price-rand {
+  margin-bottom: 2px;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.ticket-price.price-usd {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.ticket-price.price-rand[hidden], .ticket-price.price-usd[hidden] {
+  display: none;
+}
+
 .ticket-price.scheme-pa {
   color: var(--black);
 }

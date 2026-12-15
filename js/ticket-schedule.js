@@ -3,9 +3,9 @@
  *
  * Each phase runs until its deadline. The countdown ticks down to the
  * deadline of the phase that is currently live, and the ticket cards
- * (title + sats price) show that same phase's values.
- * When a deadline passes, the next phase takes over automatically --
- * no deploy needed.
+ * (title + sats price + live rand/usd equivalents) show that same
+ * phase's values. When a deadline passes, the next phase takes over
+ * automatically -- no deploy needed.
  *
  * Deadlines are anchored to South African Standard Time (SAST, UTC+2,
  * no DST) so the countdown is identical regardless of the visitor's
@@ -14,8 +14,10 @@
  *
  * >>> EDIT PRICES AND TITLES HERE AND NOWHERE ELSE. <<<
  * Prices are denominated in sats and mirror the Pretix product list.
- * The markup is rewritten from these numbers, so the values hard-coded
- * in the HTML are only a first paint.
+ * The rand and USD lines are live CoinGecko equivalents of the sats
+ * price, refreshed every 60 seconds, and are hidden if the fetch
+ * fails. The markup is rewritten from these numbers, so the values
+ * hard-coded in the HTML are only a first paint.
  * ------------------------------------------------------------------ */
 
 const TICKET_PHASES = [
@@ -60,8 +62,8 @@ const TICKET_PHASES = [
     tiers: {
       local: { title: 'Local Ticket',                     price: 155000 },
       intl:  { title: 'International (Now Now)',          price: 589000 },
-      fri:   { title: 'Local Friday only',  price: 77500 },
-      sat:   { title: 'Local Saturday only', price: 77500 }
+      fri:   { title: 'Local Friday only',                price: 77500 },
+      sat:   { title: 'Local Saturday only',              price: 77500 }
     }
   },
   {
@@ -69,8 +71,8 @@ const TICKET_PHASES = [
     tiers: {
       local: { title: 'Local Ticket',                     price: 155000 },
       intl:  { title: 'International (Just Now)',         price: 692500 },
-      fri:   { title: 'Local Friday only',  price: 77500 },
-      sat:   { title: 'Local Saturday only', price: 77500 }
+      fri:   { title: 'Local Friday only',                price: 77500 },
+      sat:   { title: 'Local Saturday only',              price: 77500 }
     }
   },
   {
@@ -78,8 +80,8 @@ const TICKET_PHASES = [
     tiers: {
       local: { title: 'Local Ticket',                     price: 155000 },
       intl:  { title: 'International (Ag Man)',           price: 795500 },
-      fri:   { title: 'Local Friday only',  price: 77500 },
-      sat:   { title: 'Local Saturday only', price: 77500 }
+      fri:   { title: 'Local Friday only',                price: 77500 },
+      sat:   { title: 'Local Saturday only',              price: 77500 }
     }
   }
 ];
@@ -97,6 +99,7 @@ const TIER_ORDER = ['local', 'intl', 'fri', 'sat'];
   })).sort((a, b) => a.time - b.time);
 
   let phaseIndex = -1;      // index of the phase currently on sale
+  let rates = null;         // { zar: <BTC price in ZAR>, usd: <BTC price in USD> }
 
   function currentPhase() {
     const now = Date.now();
@@ -111,6 +114,20 @@ const TIER_ORDER = ['local', 'intl', 'fri', 'sat'];
     return sats.toLocaleString('en-US') + '<span class="price-decimal"> sats</span>';
   }
 
+  // 1500 -> 'R1 500<span class="price-decimal">,00</span>'
+  function formatZar(amount) {
+    const fixed = amount.toFixed(2).split('.');
+    return 'R' + fixed[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') +
+      '<span class="price-decimal">,' + fixed[1] + '</span>';
+  }
+
+  // 150 -> '$150<span class="price-decimal">,00</span>'
+  function formatUsd(amount) {
+    const fixed = amount.toFixed(2).split('.');
+    return '$' + fixed[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') +
+      '<span class="price-decimal">,' + fixed[1] + '</span>';
+  }
+
   function tierOf(card, index) {
     return card.getAttribute('data-tier') || TIER_ORDER[index] || null;
   }
@@ -118,18 +135,68 @@ const TIER_ORDER = ['local', 'intl', 'fri', 'sat'];
   function renderPrices() {
     const tiers = phases[phaseIndex].tiers;
 
-    document.querySelectorAll('.ticket-price').forEach((priceEl, index) => {
+    document.querySelectorAll('.ticket-price[data-tier]').forEach((priceEl, index) => {
       const key = tierOf(priceEl, index);
       const tier = key && tiers[key];
       if (!tier) return;
 
       priceEl.innerHTML = formatSats(tier.price);
+      priceEl.dataset.sats = tier.price;
 
       // The title lives in the same .tickets-texts block as the price.
       const card = priceEl.closest('.tickets-texts') || priceEl.parentNode;
       const titleEl = card && card.querySelector('.ticket-title');
       if (titleEl && tier.title) titleEl.innerText = tier.title;
     });
+
+    renderEquivalents();
+  }
+
+  /* ---------------- live rand / usd equivalents ---------------- */
+
+  function renderEquivalents() {
+    if (!rates) return;
+
+    document.querySelectorAll('.ticket-price[data-tier]').forEach(priceEl => {
+      const sats = parseFloat(priceEl.dataset.sats);
+      if (!sats) return;
+
+      const card = priceEl.closest('.tickets-texts') || priceEl.parentNode;
+      const randEl = card && card.querySelector('.price-rand');
+      const usdEl = card && card.querySelector('.price-usd');
+
+      if (randEl) {
+        randEl.innerHTML = formatZar((sats / 100000000) * rates.zar);
+        randEl.hidden = false;
+      }
+      if (usdEl) {
+        usdEl.innerHTML = formatUsd((sats / 100000000) * rates.usd);
+        usdEl.hidden = false;
+      }
+    });
+  }
+
+  async function fetchRates() {
+    try {
+      const response = await fetch(
+        'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=zar,usd'
+      );
+      const data = await response.json();
+      if (!data.bitcoin || !data.bitcoin.zar || !data.bitcoin.usd) {
+        throw new Error('Invalid API response');
+      }
+      rates = {
+        zar: parseFloat(data.bitcoin.zar),
+        usd: parseFloat(data.bitcoin.usd)
+      };
+      renderEquivalents();
+    } catch (error) {
+      console.error('(offline) ', error);
+      // Hide the equivalent lines rather than show stale or wrong values.
+      document.querySelectorAll('.price-rand, .price-usd').forEach(el => {
+        el.hidden = true;
+      });
+    }
   }
 
   /* ---------------- countdown ---------------- */
@@ -179,6 +246,8 @@ const TIER_ORDER = ['local', 'intl', 'fri', 'sat'];
     phaseIndex = currentPhase();
     renderPrices();
     startCountdown();
+    fetchRates();
+    setInterval(fetchRates, 60000);   // refresh the rate every 60 seconds
   }
 
   if (document.readyState === 'loading') {
